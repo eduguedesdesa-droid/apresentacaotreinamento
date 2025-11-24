@@ -1,0 +1,1877 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jornada do Cliente - Funil Bowtie</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            overflow: hidden;
+            background: #000;
+            color: #fff;
+        }
+
+        .container {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            perspective: 1500px;
+        }
+
+        .slide {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 80px 40px;
+            opacity: 0;
+            transform: translateZ(-500px) rotateY(30deg);
+            transition: all 1s cubic-bezier(0.4, 0, 0.2, 1);
+            pointer-events: none;
+        }
+
+        .slide.active {
+            opacity: 1;
+            transform: translateZ(0) rotateY(0);
+            pointer-events: auto;
+        }
+
+        .slide.prev {
+            transform: translateZ(-500px) rotateY(-30deg);
+        }
+
+        .slide.next {
+            transform: translateZ(-500px) rotateY(30deg);
+        }
+
+        h1 {
+            font-size: clamp(48px, 8vw, 96px);
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            margin-bottom: 20px;
+            text-align: center;
+            background: linear-gradient(135deg, #fff, #999);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: fadeInUp 1s ease-out;
+        }
+
+        h2 {
+            font-size: clamp(36px, 6vw, 72px);
+            font-weight: 600;
+            letter-spacing: -0.02em;
+            margin-bottom: 30px;
+            text-align: center;
+            animation: fadeInUp 1s ease-out 0.2s backwards;
+        }
+
+        h3 {
+            font-size: clamp(24px, 4vw, 42px);
+            font-weight: 500;
+            letter-spacing: -0.01em;
+            margin-bottom: 20px;
+            text-align: center;
+            color: #a1a1a6;
+            animation: fadeInUp 1s ease-out 0.3s backwards;
+        }
+
+        h4 {
+            font-size: clamp(20px, 3vw, 32px);
+            font-weight: 500;
+            margin-bottom: 15px;
+            color: #fff;
+        }
+
+        p {
+            font-size: clamp(18px, 2.5vw, 28px);
+            font-weight: 400;
+            line-height: 1.5;
+            text-align: center;
+            max-width: 900px;
+            color: #a1a1a6;
+            animation: fadeInUp 1s ease-out 0.4s backwards;
+        }
+
+        .highlight {
+            color: #06c;
+            font-weight: 500;
+        }
+
+        .gradient-text {
+            background: linear-gradient(90deg, #06c, #00d4ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .warning-text {
+            background: linear-gradient(90deg, #ff3b30, #ff9500);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .success-text {
+            background: linear-gradient(90deg, #34c759, #30d158);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* Backgrounds variados */
+        .bg-intro { background: radial-gradient(circle at 30% 50%, rgba(0, 122, 255, 0.15), transparent 50%), radial-gradient(circle at 70% 50%, rgba(88, 86, 214, 0.15), transparent 50%), #000; }
+        .bg-dark1 { background: linear-gradient(135deg, #000 0%, #0a0a0a 100%); }
+        .bg-red { background: linear-gradient(135deg, #1a0000 0%, #0a0a0a 100%); }
+        .bg-red-radial { background: radial-gradient(circle at 50% 30%, rgba(255, 59, 48, 0.15), transparent 60%), #000; }
+        .bg-cyan { background: linear-gradient(to bottom, #000, #001a1a); }
+        .bg-blue { background: radial-gradient(circle at 80% 20%, rgba(0, 122, 255, 0.2), transparent 50%), #000; }
+        .bg-purple { background: radial-gradient(circle at 60% 60%, rgba(88, 86, 214, 0.15), transparent 50%), #000; }
+        .bg-green { background: radial-gradient(circle at 20% 80%, rgba(52, 199, 89, 0.15), transparent 60%), #000; }
+        .bg-orange { background: radial-gradient(circle at 40% 40%, rgba(255, 149, 0, 0.12), transparent 60%), #000; }
+        .bg-pink { background: radial-gradient(circle at 70% 70%, rgba(191, 90, 242, 0.15), transparent 60%), #000; }
+        .bg-gradient1 { background: linear-gradient(to right, #000, #0d0d0d, #000); }
+        .bg-gradient2 { background: linear-gradient(180deg, #000 0%, #0a0a0a 50%, #000 100%); }
+        .bg-gradient3 { background: linear-gradient(45deg, #000, #0d0d0d); }
+        .bg-final { background: radial-gradient(circle at 50% 50%, rgba(52, 199, 89, 0.2), transparent 70%), #000; }
+
+        /* Funil Bowtie Visual */
+        .bowtie-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            margin: 40px 0;
+            animation: fadeInUp 1s ease-out 0.6s backwards;
+            flex-wrap: wrap;
+        }
+
+        .funnel-stage {
+            padding: 15px 25px;
+            font-size: clamp(14px, 1.5vw, 18px);
+            font-weight: 500;
+            border-radius: 8px;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+        }
+
+        .stage-attract { background: rgba(0, 122, 255, 0.2); border: 1px solid rgba(0, 122, 255, 0.4); }
+        .stage-engage { background: rgba(88, 86, 214, 0.2); border: 1px solid rgba(88, 86, 214, 0.4); }
+        .stage-convert { background: rgba(52, 199, 89, 0.2); border: 1px solid rgba(52, 199, 89, 0.4); }
+        .stage-adopt { background: rgba(255, 149, 0, 0.2); border: 1px solid rgba(255, 149, 0, 0.4); }
+        .stage-expand { background: rgba(255, 59, 48, 0.2); border: 1px solid rgba(255, 59, 48, 0.4); }
+        .stage-advocate { background: rgba(191, 90, 242, 0.2); border: 1px solid rgba(191, 90, 242, 0.4); }
+
+        .arrow {
+            color: #666;
+            font-size: 24px;
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 30px;
+            max-width: 1100px;
+            margin-top: 40px;
+            animation: fadeInUp 1s ease-out 0.6s backwards;
+        }
+
+        .stat-card {
+            text-align: center;
+            padding: 30px 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            background: rgba(255, 255, 255, 0.08);
+            transform: translateY(-5px);
+        }
+
+        .stat-number {
+            font-size: clamp(36px, 5vw, 56px);
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .stat-number.red {
+            background: linear-gradient(90deg, #ff3b30, #ff9500);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .stat-number.green {
+            background: linear-gradient(90deg, #34c759, #30d158);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .stat-number.blue {
+            background: linear-gradient(90deg, #06c, #00d4ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .stat-label {
+            font-size: 16px;
+            color: #a1a1a6;
+        }
+
+        /* Lista de estratégias */
+        .strategy-list {
+            max-width: 900px;
+            margin-top: 40px;
+            animation: fadeInUp 1s ease-out 0.6s backwards;
+        }
+
+        .strategy-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 20px;
+            padding: 20px;
+            margin-bottom: 15px;
+            background: rgba(255, 255, 255, 0.05);
+            border-left: 3px solid #06c;
+            border-radius: 8px;
+            backdrop-filter: blur(10px);
+            text-align: left;
+        }
+
+        .strategy-number {
+            font-size: 28px;
+            font-weight: 700;
+            color: #06c;
+            min-width: 40px;
+        }
+
+        .strategy-content h4 {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #fff;
+        }
+
+        .strategy-content p {
+            font-size: 16px;
+            color: #a1a1a6;
+            text-align: left;
+        }
+
+        /* Boxes especiais */
+        .problem-box {
+            background: rgba(255, 59, 48, 0.1);
+            border: 2px solid rgba(255, 59, 48, 0.3);
+            padding: 30px;
+            border-radius: 16px;
+            margin-top: 30px;
+            max-width: 800px;
+            animation: fadeInUp 1s ease-out 0.5s backwards;
+        }
+
+        .solution-box {
+            background: rgba(52, 199, 89, 0.1);
+            border: 2px solid rgba(52, 199, 89, 0.3);
+            padding: 30px;
+            border-radius: 16px;
+            margin-top: 30px;
+            max-width: 800px;
+            animation: fadeInUp 1s ease-out 0.5s backwards;
+        }
+
+        .info-box {
+            background: rgba(0, 122, 255, 0.1);
+            border: 2px solid rgba(0, 122, 255, 0.3);
+            padding: 30px;
+            border-radius: 16px;
+            margin-top: 30px;
+            max-width: 800px;
+            animation: fadeInUp 1s ease-out 0.5s backwards;
+        }
+
+        /* Split boxes (Não é / É) */
+        .split-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            max-width: 1100px;
+            margin-top: 40px;
+            animation: fadeInUp 1s ease-out 0.6s backwards;
+        }
+
+        .split-box {
+            padding: 40px 30px;
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+            text-align: left;
+        }
+
+        .split-box-left {
+            background: rgba(255, 59, 48, 0.1);
+            border: 2px solid rgba(255, 59, 48, 0.4);
+        }
+
+        .split-box-right {
+            background: rgba(52, 199, 89, 0.1);
+            border: 2px solid rgba(52, 199, 89, 0.4);
+        }
+
+        .split-box h3 {
+            font-size: clamp(28px, 4vw, 48px);
+            text-align: left;
+            margin-bottom: 25px;
+        }
+
+        .split-box ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .split-box li {
+            font-size: clamp(16px, 2vw, 22px);
+            line-height: 1.6;
+            margin-bottom: 15px;
+            padding-left: 30px;
+            position: relative;
+            color: #d1d1d6;
+        }
+
+        .split-box-left li:before {
+            content: "✗";
+            position: absolute;
+            left: 0;
+            color: #ff3b30;
+            font-weight: 700;
+            font-size: 24px;
+        }
+
+        .split-box-right li:before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: #34c759;
+            font-weight: 700;
+            font-size: 24px;
+        }
+
+        /* Controles */
+        .controls {
+            position: fixed;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        button {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #fff;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 20px;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        button:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: scale(1.1);
+        }
+
+        button:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        .counter {
+            font-size: 16px;
+            font-weight: 500;
+            color: #a1a1a6;
+            min-width: 60px;
+            text-align: center;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .progress {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #06c, #00d4ff);
+            transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 1000;
+        }
+
+        .content-list {
+            max-width: 800px;
+            text-align: left;
+            animation: fadeInUp 1s ease-out 0.6s backwards;
+        }
+
+        .content-list p {
+            font-size: clamp(16px, 2vw, 22px);
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        .icon-large {
+            font-size: clamp(60px, 10vw, 120px);
+            margin-bottom: 30px;
+            animation: fadeInUp 1s ease-out 0.4s backwards;
+        }
+
+        @media (max-width: 768px) {
+            .bowtie-container {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .arrow {
+                transform: rotate(90deg);
+            }
+
+            .split-container {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="progress" id="progress"></div>
+    
+    <div class="container">
+        <!-- Slide 1: Título -->
+        <div class="slide active bg-intro">
+            <h1>Jornada do Cliente</h1>
+            <h3>O caminho do lead ao indicador</h3>
+            <p>Descubra como o Funil Bowtie pode transformar suas vendas de consórcio</p>
+        </div>
+
+        <!-- Slide 2: O que este treinamento NÃO é / É -->
+        <div class="slide bg-dark1">
+            <h2>Antes de começar...</h2>
+            <div class="split-container">
+                <div class="split-box split-box-left">
+                    <h3 class="warning-text">Isto NÃO é:</h3>
+                    <ul>
+                        <li>Uma receita de bolo pronta</li>
+                        <li>Uma fórmula mágica que funciona para todos</li>
+                        <li>Um atalho sem esforço</li>
+                        <li>Algo que funciona sem testar</li>
+                        <li>Desculpa para não agir</li>
+                    </ul>
+                </div>
+                <div class="split-box split-box-right">
+                    <h3 class="success-text">Isto É:</h3>
+                    <ul>
+                        <li>À prova de desculpas</li>
+                        <li>Um sistema testável e mensurável</li>
+                        <li>Base para você experimentar</li>
+                        <li>Ferramentas para testar e otimizar</li>
+                        <li>Seu laboratório de vendas</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 3: Mentalidade de Testes -->
+        <div class="slide bg-blue">
+            <div class="icon-large">🧪</div>
+            <h2>Tudo é <span class="gradient-text">teste</span></h2>
+            <div class="info-box">
+                <p style="color: #fff; font-size: 24px; margin-bottom: 20px; text-align: left;">Não existe certo ou errado absoluto em vendas.</p>
+                <p style="font-size: 20px; text-align: left;">Existe o que funciona PARA VOCÊ, com SEU público, no SEU mercado.</p>
+                <p style="font-size: 20px; text-align: left; margin-top: 20px;">Sua missão: <span class="highlight">testar, medir, ajustar, repetir.</span></p>
+            </div>
+        </div>
+
+        <!-- Slide 4: O Problema Real -->
+        <div class="slide bg-red">
+            <h2>O <span class="warning-text">problema</span> que você enfrenta</h2>
+            <div class="problem-box">
+                <p style="color: #fff; font-size: 24px; margin-bottom: 20px;">Você está gastando energia demais atraindo novos clientes...</p>
+                <p style="font-size: 22px;">Mas está <span class="warning-text">perdendo os leads que já tem</span> por falta de acompanhamento adequado</p>
+            </div>
+        </div>
+
+        <!-- Slide 5: A Verdade Dolorosa -->
+        <div class="slide bg-red-radial">
+            <h2>A verdade <span class="warning-text">dolorosa</span></h2>
+            <div class="content-list">
+                <p>💔 Você conhece aquele lead que pediu "mais informações" há 2 semanas?</p>
+                <p>💔 Aquele que disse "vou pensar" e você nunca mais ligou?</p>
+                <p>💔 Os 10 contatos no WhatsApp que você esqueceu de responder?</p>
+                <p style="color: #fff; margin-top: 30px; font-size: 24px;"><span class="warning-text">Esses leads não sumiram.</span></p>
+                <p style="color: #fff; font-size: 24px;">Você que parou de nutri-los.</p>
+            </div>
+        </div>
+
+        <!-- Slide 6: Dados que Assustam -->
+        <div class="slide bg-gradient1">
+            <h2>A realidade dos números</h2>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-number red">68%</div>
+                    <div class="stat-label">dos leads são perdidos por falta de follow-up</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number red">80%</div>
+                    <div class="stat-label">das vendas acontecem após o 5º contato</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number red">44%</div>
+                    <div class="stat-label">dos vendedores desistem após 1 tentativa</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number green">92%</div>
+                    <div class="stat-label">dos vendedores de sucesso fazem 5+ follow-ups</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 6.1: Nosso Funil Atual -->
+        <div class="slide bg-dark1">
+            <h2>Nosso <span class="gradient-text">funil atual</span></h2>
+            <div class="bowtie-container">
+                <div class="funnel-stage stage-attract">Anúncio</div>
+                <span class="arrow">→</span>
+                <div class="funnel-stage stage-engage">Lead</div>
+                <span class="arrow">→</span>
+                <div class="funnel-stage stage-engage">Ligação</div>
+                <span class="arrow">→</span>
+                <div class="funnel-stage stage-convert">Agendamento</div>
+                <span class="arrow">→</span>
+                <div class="funnel-stage stage-adopt">Visita</div>
+                <span class="arrow">→</span>
+                <div class="funnel-stage stage-advocate">Fechamento</div>
+            </div>
+            <p style="margin-top: 40px;">Cada seta representa uma <span class="warning-text">oportunidade de perda</span></p>
+        </div>
+
+        <!-- Slide 6.2: Outubro - A Verdade Nua e Crua -->
+        <div class="slide bg-red">
+            <h2>Outubro 2024: <span class="warning-text">A verdade nua e crua</span></h2>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-number blue">1.600</div>
+                    <div class="stat-label">Leads Gerados</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number red">183</div>
+                    <div class="stat-label">Agendamentos (11,4%)</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number red">69</div>
+                    <div class="stat-label">Visitas Realizadas (4,3%)</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number red">7</div>
+                    <div class="stat-label">Fechamentos (0,44%)</div>
+                </div>
+            </div>
+            <p style="margin-top: 40px; color: #fff; font-size: 28px;">De cada <span class="warning-text">100 leads</span>, estamos fechando <span class="warning-text">MENOS DE 1</span></p>
+        </div>
+
+        <!-- Slide 6.3: O Sangramento do Funil -->
+        <div class="slide bg-red-radial">
+            <h2>Onde estamos <span class="warning-text">sangrando</span></h2>
+            <div class="strategy-list">
+                <div class="strategy-item" style="border-left-color: #ff3b30;">
+                    <div class="strategy-number" style="color: #ff3b30;">88,6%</div>
+                    <div class="strategy-content">
+                        <h4>Perda Lead → Agendamento</h4>
+                        <p>1.417 leads ligaram mas NÃO AGENDARAM (88,6% de perda!)</p>
+                    </div>
+                </div>
+                <div class="strategy-item" style="border-left-color: #ff9500;">
+                    <div class="strategy-number" style="color: #ff9500;">62,3%</div>
+                    <div class="strategy-content">
+                        <h4>Perda Agendamento → Visita</h4>
+                        <p>114 agendaram mas NÃO COMPARECERAM (62,3% de perda!)</p>
+                    </div>
+                </div>
+                <div class="strategy-item" style="border-left-color: #ff6b00;">
+                    <div class="strategy-number" style="color: #ff6b00;">89,9%</div>
+                    <div class="strategy-content">
+                        <h4>Perda Visita → Fechamento</h4>
+                        <p>62 visitaram mas NÃO FECHARAM (89,9% de perda!)</p>
+                    </div>
+                </div>
+            </div>
+            <p style="margin-top: 30px; color: #fff; font-size: 24px;">💸 Estamos deixando <span class="warning-text">MILHARES DE REAIS</span> na mesa!</p>
+        </div>
+
+        <!-- Slide 6.4: O Custo Real da Ineficiência -->
+        <div class="slide bg-gradient1">
+            <h2>O <span class="warning-text">custo real</span> da ineficiência</h2>
+            <div class="problem-box">
+                <p style="color: #fff; font-size: 24px; margin-bottom: 25px; text-align: left;">Se tivéssemos taxas de conversão minimamente aceitáveis:</p>
+                <p style="font-size: 20px; margin-bottom: 15px; text-align: left;">📊 <strong>Lead → Agendamento:</strong> De 11,4% para 25% = +222 agendamentos</p>
+                <p style="font-size: 20px; margin-bottom: 15px; text-align: left;">📊 <strong>Agendamento → Visita:</strong> De 37,7% para 60% = +133 visitas a mais</p>
+                <p style="font-size: 20px; margin-bottom: 15px; text-align: left;">📊 <strong>Visita → Fechamento:</strong> De 10,1% para 25% = +17 vendas a mais</p>
+                <p style="color: #fff; font-size: 28px; margin-top: 30px; text-align: center;">Resultado: <span class="success-text">24 vendas vs 7</span></p>
+                <p style="color: #fff; font-size: 32px; text-align: center;"><strong>+243% de crescimento</strong></p>
+            </div>
+        </div>
+
+        <!-- Slide 6.5: Os 4 Gargalos Fatais -->
+        <div class="slide bg-red">
+            <div class="icon-large">🚨</div>
+            <h2>Os 4 <span class="warning-text">gargalos fatais</span></h2>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <h4 style="color: #ff3b30; margin-bottom: 10px;">Gargalo 1</h4>
+                    <p style="font-size: 16px; text-align: center;">Leads ligam mas não conseguem agendar</p>
+                </div>
+                <div class="stat-card">
+                    <h4 style="color: #ff3b30; margin-bottom: 10px;">Gargalo 2</h4>
+                    <p style="font-size: 16px; text-align: center;">Agendam mas não comparecem na visita</p>
+                </div>
+                <div class="stat-card">
+                    <h4 style="color: #ff3b30; margin-bottom: 10px;">Gargalo 3</h4>
+                    <p style="font-size: 16px; text-align: center;">Comparecem mas não fecham</p>
+                </div>
+                <div class="stat-card">
+                    <h4 style="color: #ff3b30; margin-bottom: 10px;">Gargalo 4</h4>
+                    <p style="font-size: 16px; text-align: center;">Fecham mas não pedimos indicação</p>
+                </div>
+            </div>
+            <p style="margin-top: 40px; font-size: 24px; color: #fff;">Cada gargalo tem <span class="gradient-text">solução estratégica</span></p>
+        </div>
+
+        <!-- Slide 7: O Custo de Não Ter Sistema -->
+        <div class="slide bg-dark1">
+            <h2>O custo de <span class="warning-text">não ter sistema</span></h2>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-number red">R$ 50mil+</div>
+                    <div class="stat-label">Valor médio perdido por ano em leads esquecidos</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number red">73%</div>
+                    <div class="stat-label">Dos seus leads compram... de outro vendedor</div>
+                </div>
+            </div>
+            <p style="margin-top: 40px; color: #fff; font-size: 24px;">A pergunta não é se você está perdendo dinheiro.</p>
+            <p style="color: #fff; font-size: 24px;">A pergunta é: <span class="warning-text">quanto?</span></p>
+        </div>
+
+        <!-- Slide 8: Introdução ao Bowtie -->
+        <div class="slide bg-cyan">
+            <h2>A solução: <span class="gradient-text">Funil Bowtie</span></h2>
+            <h3>Criado pela Winning by Design</h3>
+            <div class="info-box">
+                <p style="color: #fff; font-size: 22px; text-align: left; margin-bottom: 15px;">Um framework completo que acompanha o cliente desde o primeiro contato até se tornar um indicador ativo.</p>
+                <p style="font-size: 20px; text-align: left;">Não é só sobre vender. É sobre <span class="highlight">criar um sistema previsível e escalável</span>.</p>
+            </div>
+        </div>
+
+        <!-- Slide 9: Por que Bowtie (Gravata Borboleta)? -->
+        <div class="slide bg-blue">
+            <h2>Por que "Bowtie"?</h2>
+            <h3>(Gravata Borboleta)</h3>
+            <div class="content-list">
+                <p style="color: #fff;">📊 O funil tradicional termina na venda</p>
+                <p style="color: #fff;">🎯 O Bowtie mostra que a venda é apenas o <span class="highlight">meio do caminho</span></p>
+                <p style="color: #fff;">💎 Seus melhores clientes vêm <span class="success-text">depois</span> da primeira venda</p>
+                <p style="margin-top: 30px;">Formato de gravata borboleta = duas pontas: <br><span class="highlight">Aquisição</span> + <span class="success-text">Retenção/Expansão</span></p>
+            </div>
+        </div>
+
+        <!-- Slide 10: Visualização do Funil -->
+        <div class="slide bg-gradient2">
+            <h2>As 6 etapas da jornada</h2>
+            <div class="bowtie-container">
+                <div class="funnel-stage stage-attract">Atrair</div>
+                <span class="arrow">→</span>
+                <div class="funnel-stage stage-engage">Engajar</div>
+                <span class="arrow">→</span>
+                <div class="funnel-stage stage-convert">Converter</div>
+                <span class="arrow">→</span>
+                <div class="funnel-stage stage-adopt">Adotar</div>
+                <span class="arrow">→</span>
+                <div class="funnel-stage stage-expand">Expandir</div>
+                <span class="arrow">→</span>
+                <div class="funnel-stage stage-advocate">Indicar</div>
+            </div>
+            <p style="margin-top: 40px;">Cada etapa tem <span class="highlight">métricas específicas</span>, <span class="highlight">ações definidas</span> e <span class="highlight">objetivos claros</span></p>
+        </div>
+
+        <!-- Slide 11: Visão Geral das Etapas -->
+        <div class="slide bg-purple">
+            <h2>Visão geral do funil</h2>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <h4 style="color: #06c; margin-bottom: 10px;">Atrair</h4>
+                    <p style="font-size: 16px; text-align: center;">Gerar interesse qualificado</p>
+                </div>
+                <div class="stat-card">
+                    <h4 style="color: #5856d6; margin-bottom: 10px;">Engajar</h4>
+                    <p style="font-size: 16px; text-align: center;">Construir relacionamento</p>
+                </div>
+                <div class="stat-card">
+                    <h4 style="color: #34c759; margin-bottom: 10px;">Converter</h4>
+                    <p style="font-size: 16px; text-align: center;">Fechar a venda</p>
+                </div>
+                <div class="stat-card">
+                    <h4 style="color: #ff9500; margin-bottom: 10px;">Adotar</h4>
+                    <p style="font-size: 16px; text-align: center;">Onboarding eficaz</p>
+                </div>
+                <div class="stat-card">
+                    <h4 style="color: #ff3b30; margin-bottom: 10px;">Expandir</h4>
+                    <p style="font-size: 16px; text-align: center;">Aumentar valor</p>
+                </div>
+                <div class="stat-card">
+                    <h4 style="color: #bf5af2; margin-bottom: 10px;">Indicar</h4>
+                    <p style="font-size: 16px; text-align: center;">Cliente promotor</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 12: Etapa 1 - Atrair (Intro) -->
+        <div class="slide bg-blue">
+            <h2><span style="color: #06c;">Etapa 1: Atrair</span></h2>
+            <h3>Gerar interesse qualificado</h3>
+            <div class="info-box">
+                <p style="color: #fff; font-size: 22px; text-align: left; margin-bottom: 15px;">Não é sobre quantidade. É sobre <span class="highlight">qualidade</span>.</p>
+                <p style="font-size: 20px; text-align: left;">Um lead qualificado vale mais que 10 curiosos.</p>
+            </div>
+        </div>
+
+        <!-- Slide 13: Etapa 1 - Atrair (Ações) -->
+        <div class="slide bg-blue">
+            <h2><span style="color: #06c;">Atrair</span> - O que fazer</h2>
+            <div class="strategy-list">
+                <div class="strategy-item">
+                    <div class="strategy-number">1</div>
+                    <div class="strategy-content">
+                        <h4>Defina seu perfil ideal de cliente</h4>
+                        <p>Quem tem maior chance de comprar consórcio? Idade, renda, profissão, objetivos.</p>
+                    </div>
+                </div>
+                <div class="strategy-item">
+                    <div class="strategy-number">2</div>
+                    <div class="strategy-content">
+                        <h4>Crie conteúdo que atrai esse perfil</h4>
+                        <p>Posts educativos sobre consórcio, cases de sucesso, simuladores.</p>
+                    </div>
+                </div>
+                <div class="strategy-item">
+                    <div class="strategy-number">3</div>
+                    <div class="strategy-content">
+                        <h4>Use lead magnets (iscas digitais)</h4>
+                        <p>E-book gratuito, calculadora de consórcio, webinar sobre planejamento financeiro.</p>
+                    </div>
+                </div>
+                <div class="strategy-item">
+                    <div class="strategy-number">4</div>
+                    <div class="strategy-content">
+                        <h4>Qualifique no primeiro contato</h4>
+                        <p>Perguntas certas: "Qual seu objetivo?", "Prazo?", "Já conhece consórcio?"</p>
+                    </div>
+                </div>
+            </div>
+            <p style="margin-top: 30px;">📊 Métrica chave: <span class="highlight">Taxa de conversão de visitante para lead qualificado</span></p>
+        </div>
+
+        <!-- Slide 14: Etapa 1 - Atrair (Teste) -->
+        <div class="slide bg-blue">
+            <h2><span style="color: #06c;">Atrair</span> - Como testar</h2>
+            <div class="solution-box">
+                <p style="color: #fff; font-size: 20px; margin-bottom: 20px; text-align: left;">🧪 <strong>Teste A:</strong> Poste conteúdo educativo vs promocional por 2 semanas</p>
+                <p style="color: #fff; font-size: 20px; margin-bottom: 20px; text-align: left;">🧪 <strong>Teste B:</strong> Teste diferentes iscas digitais (e-book vs calculadora)</p>
+                <p style="color: #fff; font-size: 20px; margin-bottom: 20px; text-align: left;">🧪 <strong>Teste C:</strong> Varie horários de publicação</p>
+                <p style="font-size: 18px; text-align: left; margin-top: 25px;">Meça: Quantos leads chegam? Qual a qualidade? De onde vieram?</p>
+            </div>
+        </div>
+
+        <!-- Slide 15: Etapa 2 - Engajar (Intro) -->
+        <div class="slide bg-purple">
+            <h2><span style="color: #5856d6;">Etapa 2: Engajar</span></h2>
+            <h3>Construir relacionamento e confiança</h3>
+            <div class="problem-box">
+                <p style="color: #fff; font-size: 24px; margin-bottom: 20px;">⚠️ É aqui que 70% dos vendedores perdem o jogo!</p>
+                <p style="font-size: 20px;">O lead manifestou interesse, mas você não fez o follow-up estruturado.</p>
+            </div>
+        </div>
+
+        <!-- Slide 16: Etapa 2 - Engajar (A Regra de Ouro) -->
+        <div class="slide bg-purple">
+            <h2>A regra de ouro do <span style="color: #5856d6;">engajamento</span></h2>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-number blue">24-48h</div>
+                    <div class="stat-label">Tempo máximo para primeiro contato após lead entrar</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number blue">5-7</div>
+                    <div class="stat-label">Pontos de contato necessários antes da venda</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number blue">3 dias</div>
+                    <div class="stat-label">Intervalo ideal entre follow-ups</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 17: Etapa 2 - Engajar (Ações) -->
+        <div class="slide bg-purple">
+            <h2><span style="color: #5856d6;">Engajar</span> - O que fazer</h2>
+            <div class="strategy-list">
+                <div class="strategy-item">
+                    <div class="strategy-number">1</div>
+                    <div class="strategy-content">
+                        <h4>Resposta rápida (dentro de 24h)</h4>
+                        <p>Agradeça o interesse, confirme as informações, agende conversa.</p>
+                    </div>
+                </div>
+                <div class="strategy-item">
+                    <div class="strategy-number">2</div>
+                    <div class="strategy-content">
+                        <h4>Envie valor, não apenas propaganda</h4>
+                        <p>Artigos úteis, vídeos explicativos, casos de sucesso relevantes.</p>
+                    </div>
+                </div>
+                <div class="strategy-item">
+                    <div class="strategy-number">3</div>
+                    <div class="strategy-content">
+                        <h4>Faça perguntas, não monólogos</h4>
+                        <p>"O que te motivou a pesquisar sobre consórcio?", "Qual seu maior receio?"</p>
+                    </div>
+                </div>
+                <div class="strategy-item">
+                    <div class="strategy-number">4</div>
+                    <div class="strategy-content">
+                        <h4>Crie sequência de follow-up</h4>
+                        <p>Dia 1: WhatsApp | Dia 3: Ligação | Dia 7: E-mail | Dia 10: WhatsApp | Dia 14: Ligação</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 18: Etapa 2 - Engajar (Exemplo Prático) -->
+        <div class="slide bg-purple">
+            <h2>Exemplo de sequência de <span style="color: #5856d6;">engajamento</span></h2>
+            <div class="info-box">
+                <p style="color: #fff; font-size: 18px; text-align: left; margin-bottom: 12px;"><strong>Dia 0:</strong> Lead baixa e-book → Enviar WhatsApp: "Olá! Vi que baixou nosso material. Tem alguma dúvida?"</p>
+                <p style="color: #fff; font-size: 18px; text-align: left; margin-bottom: 12px;"><strong>Dia 2:</strong> Enviar vídeo curto explicando benefícios do consórcio</p>
+                <p style="color: #fff; font-size: 18px; text-align: left; margin-bottom: 12px;"><strong>Dia 5:</strong> Ligação para entender necessidade específica</p>
+                <p style="color: #fff; font-size: 18px; text-align: left; margin-bottom: 12px;"><strong>Dia 8:</strong> Case de sucesso similar ao perfil dele</p>
+                <p style="color: #fff; font-size: 18px; text-align: left; margin-bottom: 12px;"><strong>Dia 12:</strong> Convite para reunião de apresentação</p>
+                <p style="font-size: 16px; text-align: left; margin-top: 20px;">💡 Cada interação adiciona valor, não pressiona.</p>
+            </div>
+        </div>
+
+        <!-- Slide 19: Etapa 2 - Engajar (Teste) -->
+        <div class="slide bg-purple">
+            <h2><span style="color: #5856d6;">Engajar</span> - Como testar</h2>
+            <div class="solution-box">
+                <p style="color: #fff; font-size: 20px; margin-bottom: 20px; text-align: left;">🧪 <strong>Teste A:</strong> Varie o tipo de conteúdo (texto, áudio, vídeo)</p>
+                <p style="color: #fff; font-size: 20px; margin-bottom: 20px; text-align: left;">🧪 <strong>Teste B:</strong> Teste diferentes intervalos de follow-up (3, 5, 7 dias)</p>
+                <p style="color: #fff; font-size: 20px; margin-bottom: 20px; text-align: left;">🧪 <strong>Teste C:</strong> Compare abordagem consultiva vs vendedora</p>
+                <p style="font-size: 18px; text-align: left; margin-top: 25px;">📊 Métrica chave: <span class="success-text">Taxa de resposta e taxa de agendamento</span></p>
+            </div>
+        </div>
+
+        <!-- Slide 19.1: SOLUÇÃO Gargalo 1 - Lead para Agendamento -->
+        <div class="slide bg-purple">
+            <h2>🎯 Gargalo 1: <span style="color: #5856d6;">Lead → Agendamento</span></h2>
+            <h3>De 11,4% para 25% (meta realista)</h3>
+            <div class="strategy-list">
+                <div class="strategy-item">
+                    <div class="strategy-number">1</div>
+                    <div class="strategy-content">
+                        <h4>Roteiro de ligação estruturado</h4>
+                        <p>Script testado: "Olá [Nome], vi que se interessou por consórcio. Qual seu principal objetivo? [Escuta] Ótimo! Tenho 3 horários esta semana para te mostrar como funciona. Prefere terça 14h, quarta 10h ou quinta 16h?"</p>
+                    </div>
+                </div>
+                <div class="strategy-item">
+                    <div class="strategy-number">2</div>
+                    <div class="strategy-content">
+                        <h4>Persistência programada</h4>
+                        <p>Se não atende: Ligar em 3 horários diferentes (manhã, tarde, noite). WhatsApp entre as ligações. Mínimo 5 tentativas em 7 dias.</p>
+                    </div>
+                </div>
+                <div class="strategy-item">
+                    <div class="strategy-number">3</div>
+                    <div class="strategy-content">
+                        <h4>Facilitadores de agendamento</h4>
+                        <p>Link de calendário online (Calendly), múltiplas opções de horário, confirmação automática via WhatsApp.</p>
+                    </div>
+                </div>
+                <div class="strategy-item">
+                    <div class="strategy-number">4</div>
+                    <div class="strategy-content">
+                        <h4>Qualificação rápida</h4>
+                        <p>Na primeira ligação, identifique: tem interesse real? Tem condição financeira? Tem urgência? Se sim, AGENDE JÁ.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 19.2: AÇÃO IMEDIATA Gargalo 1 -->
+        <div class="slide bg-purple">
+            <h2>Ação <span style="color: #5856d6;">IMEDIATA</span> - Gargalo 1</h2>
+            <div class="solution-box">
+                <p style="color: #fff; font-size: 22px; margin-bottom: 20px; text-align: left;"><strong>Esta semana:</strong></p>
+                <p style="font-size: 20px; margin-bottom: 15px; text-align: left;">✅ Crie roteiro de ligação (2 versões para testar)</p>
+                <p style="font-size: 20px; margin-bottom: 15px; text-align: left;">✅ Defina sequência: Ligação → WhatsApp → Ligação → WhatsApp → Ligação</p>
+                <p style="font-size: 20px; margin-bottom: 15px; text-align: left;">✅ Configure link de agendamento online</p>
+                <p style="font-size: 20px; margin-bottom: 30px; text-align: left;">✅ Resgate os 1.417 leads de outubro que NÃO agendaram</p>
+                <p style="color: #fff; font-size: 24px; text-align: center; margin-top: 30px;">Meta: <span class="success-text">De 183 para 400 agendamentos/mês</span></p>
+                <p style="font-size: 20px; text-align: center;">Impacto: <span class="success-text">+217 agendamentos = +R$ 434.000 em pipeline</span></p>
+            </div>
+        </div>
+
+        <!-- Slide 20: Etapa 3 - Converter (Intro) -->
+        <div class="slide bg-green">
+            <h2><span class="success-text">Etapa 3: Converter</span></h2>
+            <h3>O momento da verdade: fechar a venda</h3>
+            <p style="color: #fff; font-size: 24px; margin-top: 30px;">Se você fez bem as etapas anteriores, <br>a venda é <span class="success-text">consequência natural</span>.</p>
+        </div>
+
+        <!-- Slide 21: Etapa 3 - Converter (Ações) -->
+        <div class="slide bg-green">
+            <h2><span class="success-text">Converter</span> - O que fazer</h2>
+            <div class="strategy-list">
+                <div class="strategy-item">
+                    <div class="strategy-number">1</div>
+                    <div class="strategy-content">
+                        <h4>Apresentação personalizada</h4>
+                        <p>Fale do sonho dele, não das características do produto. "Imagina realizar X em Y meses..."</p>
+                    </div>
+                </div>
+                <div class="strategy-item">
+                    <div class="strategy-number">2</div>
+                    <div class="strategy-content">
+                        <h4>Antecipe e trate objeções</h4>
+                        <p>Lista com 10 objeções mais comuns + respostas preparadas. Pratique até virar automático.</p>
+                    </div>
+                </div>
+                <div class="strategy-item">
+                    <div class="strategy-number">3</div>
+                    <div class="strategy-content">
+                        <h4>Proposta clara e visual</h4>
+                        <p>Simulação no papel, valores destacados, comparações com financiamento tradicional.</p>
+                    </div>
+                </div>
+                <div class="strategy-item">
+                    <div class="strategy-number">4</div>
+                    <div class="strategy-content">
+                        <h4>Facilite a decisão</h4>
+                        <p>Ofereça opções (cotas diferentes), mostre próximos passos, remova barreiras.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 22: Etapa 3 - Converter (Objeções) -->
+        <div class="slide bg-green">
+            <h2>Principais <span class="success-text">objeções</span> em consórcio</h2>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <h4 style="margin-bottom: 10px;">"É muito tempo"</h4>
+                    <p style="font-size: 14px; text-align: center;">Resposta: Compare com poupança tradicional. Mostre lances.</p>
+                </div>
+                <div class="stat-card">
+                    <h4 style="margin-bottom: 10px;">"E se não for contemplado?"</h4>
+                    <p style="font-size: 14px; text-align: center;">Resposta: Explique assembleia, lances, estatísticas de contemplação.</p>
+                </div>
+                <div class="stat-card">
+                    <h4 style="margin-bottom: 10px;">"Não tenho dinheiro"</h4>
+                    <p style="font-size: 14px; text-align: center;">Resposta: Compare com parcelas de financiamento, mostre cotas menores.</p>
+                </div>
+                <div class="stat-card">
+                    <h4 style="margin-bottom: 10px;">"Vou pensar"</h4>
+                    <p style="font-size: 14px; text-align: center;">Resposta: "Sobre qual parte?", identifique objeção real.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 23: Etapa 3 - Converter (Teste) -->
+        <div class="slide bg-green">
+            <h2><span class="success-text">Converter</span> - Como testar</h2>
+            <div class="solution-box">
+                <p style="color: #fff; font-size: 20px; margin-bottom: 20px; text-align: left;">🧪 <strong>Teste A:</strong> Grave suas apresentações e analise o que funciona</p>
+                <p style="color: #fff; font-size: 20px; margin-bottom: 20px; text-align: left;">🧪 <strong>Teste B:</strong> Varie o formato (presencial, videochamada, apresentação prévia)</p>
+                <p style="color: #fff; font-size: 20px; margin-bottom: 20px; text-align: left;">🧪 <strong>Teste C:</strong> Teste diferentes formas de apresentar simulações</p>
+                <p style="font-size: 18px; text-align: left; margin-top: 25px;">📊 Métrica chave: <span class="success-text">Taxa de conversão de proposta para venda</span></p>
+            </div>
+        </div>
+
+        <!-- Slide 23.1: SOLUÇÃO Gargalo 3 - Visita para Fechamento -->
+        <div class="slide bg-green">
+            <h2>🎯 Gargalo 3: <span class="success-text">Visita → Fechamento</span></h2>
+            <h3>De 10,1% para 25% (meta realista)</h3>
+            <div class="strategy-list">
+                <div class="strategy-item">
+                    <div class="strategy-number">1</div>
+                    <div class="strategy-content">
+                        <h4>Qualificação ANTES da visita</h4>
+                        <p>Não desperdice tempo com quem não tem perfil. Pergunte: Renda? Objetivo? Prazo? Já tem entrada? Se não bate, não agende ou redirecione.</p>
+                    </div>
+                </div>
+                <div class="strategy-item">
+                    <div class="strategy-number">2</div>
+                    <div class="strategy-content">
+                        <h4>Apresentação orientada à objeção</h4>
+                        <p>Antecipe as 3 objeções principais DURANTE a apresentação. "Muitos me perguntam sobre X... vou explicar". Desarme antes de surgir.</p>
+                    </div>
+                </div>
+                <div class="strategy-item">
+                    <div class="strategy-number">3</div>
+                    <div class="strategy-content">
+                        <h4>Fechamento assumido</h4>
+                        <p>Não pergunte "O que achou?". Pergunte "Prefere cota de 100 ou 150? Quer começar em qual mês?". Assuma que vai fechar.</p>
+                    </div>
+                </div>
+                <div class="strategy-item">
+                    <div class="strategy-number">4</div>
+                    <div class="strategy-content">
+                        <h4>Urgência genuína</h4>
+                        <p>"Temos 3 vagas neste grupo que fecha semana que vem" ou "Este valor sobe 5% mês que vem". Crie razão para decidir AGORA.</p>
+                    </div>
+                </div>
+                <div class="strategy-item">
+                    <div class="strategy-number">5</div>
+                    <div class="strategy-content">
+                        <h4>Follow-up pós-visita estruturado</h4>
+                        <p>Não fechou? Agende próximo passo. "Vou te mandar simulação por email HOJE. Conversamos amanhã às 15h, ok?" → Mantenha vivo.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 23.2: AÇÃO IMEDIATA Gargalo 3 -->
+        <div class="slide bg-green">
+            <h2>Ação <span class="success-text">IMEDIATA</span> - Gargalo 3</h2>
+            <div class="solution-box">
+                <p style="color: #fff; font-size: 22px; margin-bottom: 20px; text-align: left;"><strong>Esta semana:</strong></p>
+                <p style="font-size: 20px; margin-bottom: 15px; text-align: left;">✅ Crie checklist de qualificação pré-visita</p>
+                <p style="font-size: 20px; margin-bottom: 15px; text-align: left;">✅ Grave e analise 5 apresentações (identifique padrões de objeções)</p>
+                <p style="font-size: 20px; margin-bottom: 15px; text-align: left;">✅ Prepare 3 ofertas com urgência real (grupos fechando, promoções)</p>
+                <p style="font-size: 20px; margin-bottom: 15px; text-align: left;">✅ Defina protocolo: "Não fechou na hora = follow-up em 24h"</p>
+                <p style="font-size: 20px; margin-bottom: 30px; text-align: left;">✅ Resgate os 62 que visitaram em outubro e não fecharam</p>
+                <p style="color: #fff; font-size: 24px; text-align: center; margin-top: 30px;">Meta: <span class="success-text">De 7 para 60 fechamentos/mês</span></p>
+                <p style="font-size: 20px; text-align: center;">Impacto: <span class="success-text">+53 vendas = +R$ 10,6 MILHÕES em cotas vendidas!</span></p>
+            </div>
+        </div>
+
+        <!-- Slide 24: Divisor - Pós-Venda Começa Agora -->
+        <div class="slide bg-orange">
+            <div class="icon-large">⚠️</div>
+            <h2>A maioria <span class="warning-text">para aqui</span></h2>
+            <p style="color: #fff; font-size: 28px; margin-top: 30px;">Fechou a venda?</p>
+            <p style="color: #fff; font-size: 28px;">Mandou um "obrigado" e foi buscar o próximo lead?</p>
+            <p style="font-size: 24px; margin-top: 40px; color: #ff9500;"><strong>ERRO FATAL!</strong></p>
+            <p style="font-size: 22px; margin-top: 20px;">As próximas 3 etapas são onde o <span class="success-text">dinheiro REAL</span> aparece.</p>
+        </div>
+
+        <!-- Slide 25: Etapa 4 - Adotar (Intro) -->
+        <div class="slide bg-orange">
+            <h2><span style="color: #ff9500;">Etapa 4: Adotar</span></h2>
+            <h3>Onboarding: os primeiros 30 dias</h3>
+            <div class="info-box">
+                <p style="color: #fff; font-size: 22px; text-align: left; margin-bottom: 15px;">Um cliente bem onboarding:</p>
+                <p style="font-size: 20px; text-align: left;">✓ Paga em dia</p>
+                <p style="font-size: 20px; text-align: left;">✓ Não cancela</p>
+                <p style="font-size: 20px; text-align: left;">✓ Compra mais cotas</p>
+                <p style="font-size: 20px; text-align: left;">✓ Indica amigos</p>
+            </div>
+        </div>
+
+        <!-- Slide 26: Etapa 4 - Adotar (O que acontece sem onboarding) -->
+        <div class="slide bg-orange">
+            <h2>Sem <span style="color: #ff9500;">onboarding</span> adequado</h2>
+            <div class="problem-box">
+                <p style="color: #fff; font-size: 20px; margin-bottom: 15px; text-align: left;">❌ Cliente não entende como funciona a contemplação</p>
+                <p style="color: #fff; font-size: 20px; margin-bottom: 15px; text-align: left;">❌ Fica ansioso esperando ser contemplado logo</p>
+                <p style="color: #fff; font-size: 20px; margin-bottom: 15px; text-align: left;">❌ Não sabe como dar lances</p>
+                <p style="color: #fff; font-size: 20px; margin-bottom: 15px; text-align: left;">❌ Desiste no meio do caminho</p>
+                <p style="font-size: 18px; text-align: left; margin-top: 20px;">Resultado: <span class="warning-text">Perda de cliente, cancelamento, mal-falado nas redes</span></p>
+            </div>
+        </div>
+
+        <!-- Slide 27: Etapa 4 - Adotar (Ações) -->
+        <div class="slide bg-orange">
+            <h2><span style="color: #ff9500;">Adotar</span> - O que fazer</h2>
+            <div class="strategy-list">
+                <div class="strategy-item">
+                    <div class="strategy-number">1</div>
+                    <div class="strategy-content">
+                        <h4>Ligação de boas-vindas (primeiras 48h)</h4>
+                        <p>Confirme dados, agradeça confiança, explique próximos passos.</p>
+                    </div>
+                </div>
+                <div class="strategy-item">
+                    <div class="strategy-number">2</div>
+                    <div class="strategy-content">
+                        <h4>Kit de boas-vindas digital</h4>
+                        <p>PDF com cronograma, vídeos explicativos, FAQ, seus contatos diretos.</p>
+                    </div>
+                </div>
+                <div class="strategy-item">
+                    <div class="strategy-number">3</div>
+                    <div class="strategy-content">
+                        <h4>Acompanhamento mensal nos primeiros 3 meses</h4>
+                        <p>Mensagem lembrando assembleia, tirando dúvidas, mostrando contemplações.</p>
+                    </div>
+                </div>
+                <div class="strategy-item">
+                    <div class="strategy-number">4</div>
+                    <div class="strategy-content">
+                        <h4>Educação contínua</h4>
+                        <p>Como dar lances, quando vale a pena, histórias de contemplados.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 28: Etapa 4 - Adotar (Teste) -->
+        <div class="slide bg-orange">
+            <h2><span style="color: #ff9500;">Adotar</span> - Como testar</h2>
+            <div class="solution-box">
+                <p style="color: #fff; font-size: 20px; margin-bottom: 20px; text-align: left;">🧪 <strong>Teste A:</strong> Compare clientes com onboarding vs sem onboarding (taxa de cancelamento)</p>
+                <p style="color: #fff; font-size: 20px; margin-bottom: 20px; text-align: left;">🧪 <strong>Teste B:</strong> Teste diferentes formatos de material educativo</p>
+                <p style="color: #fff; font-size: 20px; margin-bottom: 20px; text-align: left;">🧪 <strong>Teste C:</strong> Varie frequência de contato (semanal vs mensal)</p>
+                <p style="font-size: 18px; text-align: left; margin-top: 25px;">📊 Métrica chave: <span class="success-text">Taxa de satisfação e taxa de retenção</span></p>
+            </div>
+        </div>
+
+        <!-- Slide 28.1: SOLUÇÃO Gargalo 2 - Agendamento para Visita -->
+        <div class="slide bg-orange">
+            <h2>🎯 Gargalo 2: <span style="color: #ff9500;">Agendamento → Visita</span></h2>
+            <h3>De 37,7% para 60% (meta realista)</h3>
+            <div class="strategy-list">
+                <div class="strategy-item">
+                    <div class="strategy-number">1</div>
+                    <div class="strategy-content">
+                        <h4>Confirmação em 3 momentos</h4>
+                        <p>Logo após agendar (WhatsApp), 2 dias antes (ligação), 3 horas antes (WhatsApp). "Confirma presença às 14h? Vai conseguir chegar?"</p>
+                    </div>
+                </div>
+                <div class="strategy-item">
+                    <div class="strategy-number">2</div>
+                    <div class="strategy-content">
+                        <h4>Crie compromisso emocional</h4>
+                        <p>"Separei um horário exclusivo para você. Vou preparar uma simulação personalizada. Posso contar com você?" → Aumenta comprometimento.</p>
+                    </div>
+                </div>
+                <div class="strategy-item">
+                    <div class="strategy-number">3</div>
+                    <div class="strategy-content">
+                        <h4>Remova barreiras</h4>
+                        <p>Ofereça opções: visita presencial OU online. Mande localização exata. Pergunte sobre transporte. "Precisa de uber? Posso ajudar"</p>
+                    </div>
+                </div>
+                <div class="strategy-item">
+                    <div class="strategy-number">4</div>
+                    <div class="strategy-content">
+                        <h4>Pré-aquecimento</h4>
+                        <p>Entre agendamento e visita: envie vídeo de 2 min explicando o que vai acontecer na reunião. Reduz ansiedade e aumenta comparecimento.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 28.2: AÇÃO IMEDIATA Gargalo 2 -->
+        <div class="slide bg-orange">
+            <h2>Ação <span style="color: #ff9500;">IMEDIATA</span> - Gargalo 2</h2>
+            <div class="solution-box">
+                <p style="color: #fff; font-size: 22px; margin-bottom: 20px; text-align: left;"><strong>Esta semana:</strong></p>
+                <p style="font-size: 20px; margin-bottom: 15px; text-align: left;">✅ Crie protocolo de confirmação (automático no CRM)</p>
+                <p style="font-size: 20px; margin-bottom: 15px; text-align: left;">✅ Grave vídeo de pré-aquecimento (1 vez, usa sempre)</p>
+                <p style="font-size: 20px; margin-bottom: 15px; text-align: left;">✅ Treine equipe em técnicas de compromisso</p>
+                <p style="font-size: 20px; margin-bottom: 30px; text-align: left;">✅ Teste opção de visita online para quem tem dificuldade de deslocamento</p>
+                <p style="color: #fff; font-size: 24px; text-align: center; margin-top: 30px;">Meta: <span class="success-text">De 69 para 240 visitas/mês</span></p>
+                <p style="font-size: 20px; text-align: center;">Impacto: <span class="success-text">+171 visitas = +R$ 342.000 em oportunidades reais</span></p>
+            </div>
+        </div>
+
+        <!-- Slide 29: Etapa 5 - Expandir (Intro) -->
+        <div class="slide bg-red-radial">
+            <h2><span style="color: #ff3b30;">Etapa 5: Expandir</span></h2>
+            <h3>Aumentar o valor do cliente</h3>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-number green">5-7x</div>
+                    <div class="stat-label">Mais barato vender para cliente atual do que conquistar novo</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number green">3x</div>
+                    <div class="stat-label">Clientes satisfeitos gastam em média 3x mais</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 30: Etapa 5 - Expandir (Ações) -->
+        <div class="slide bg-red-radial">
+            <h2><span style="color: #ff3b30;">Expandir</span> - O que fazer</h2>
+            <div class="strategy-list">
+                <div class="strategy-item">
+                    <div class="strategy-number">1</div>
+                    <div class="strategy-content">
+                        <h4>Upsell: mais cotas do mesmo produto</h4>
+                        <p>"Já que está dando certo com imóvel, que tal uma cota de veículo também?"</p>
+                    </div>
+                </div>
+                <div class="strategy-item">
+                    <div class="strategy-number">2</div>
+                    <div class="strategy-content">
+                        <h4>Cross-sell: outros produtos financeiros</h4>
+                        <p>Seguros, previdência, outros investimentos (se você trabalha com isso).</p>
+                    </div>
+                </div>
+                <div class="strategy-item">
+                    <div class="strategy-number">3</div>
+                    <div class="strategy-content">
+                        <h4>Momento certo: após contemplação</h4>
+                        <p>Cliente contemplado está feliz = melhor momento para oferecer nova cota.</p>
+                    </div>
+                </div>
+                <div class="strategy-item">
+                    <div class="strategy-number">4</div>
+                    <div class="strategy-content">
+                        <h4>Não seja invasivo</h4>
+                        <p>Ofereça valor genuíno, não empurre. "Vi que você realizou X, posso te ajudar com Y?"</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 31: Etapa 5 - Expandir (Teste) -->
+        <div class="slide bg-red-radial">
+            <h2><span style="color: #ff3b30;">Expandir</span> - Como testar</h2>
+            <div class="solution-box">
+                <p style="color: #fff; font-size: 20px; margin-bottom: 20px; text-align: left;">🧪 <strong>Teste A:</strong> Timing da oferta (3 meses, 6 meses, após contemplação)</p>
+                <p style="color: #fff; font-size: 20px; margin-bottom: 20px; text-align: left;">🧪 <strong>Teste B:</strong> Tipo de abordagem (proativa vs reativa)</p>
+                <p style="color: #fff; font-size: 20px; margin-bottom: 20px; text-align: left;">🧪 <strong>Teste C:</strong> Incentivos para segunda cota (desconto, bônus)</p>
+                <p style="font-size: 18px; text-align: left; margin-top: 25px;">📊 Métrica chave: <span class="success-text">Lifetime Value (LTV) e taxa de upsell</span></p>
+            </div>
+        </div>
+
+        <!-- Slide 32: Etapa 6 - Indicar (Intro) -->
+        <div class="slide bg-pink">
+            <h2><span style="color: #bf5af2;">Etapa 6: Indicar (Advocate)</span></h2>
+            <h3>O cliente vira promotor da sua marca</h3>
+            <div class="info-box">
+                <p style="color: #fff; font-size: 24px; text-align: left; margin-bottom: 20px;">💎 Este é o OURO do seu negócio</p>
+                <p style="font-size: 20px; text-align: left;">Um cliente indicador vale mais que 100 anúncios pagos.</p>
+                <p style="font-size: 20px; text-align: left; margin-top: 15px;"><span class="highlight">Leads indicados convertem 4x mais</span> que leads frios.</p>
+            </div>
+        </div>
+
+        <!-- Slide 33: Etapa 6 - Indicar (Por que as pessoas indicam) -->
+        <div class="slide bg-pink">
+            <h2>Por que as pessoas <span style="color: #bf5af2;">indicam?</span></h2>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <h4 style="color: #bf5af2; margin-bottom: 10px;">1. Experiência positiva</h4>
+                    <p style="font-size: 16px; text-align: center;">Você entregou mais do que prometeu</p>
+                </div>
+                <div class="stat-card">
+                    <h4 style="color: #bf5af2; margin-bottom: 10px;">2. Reciprocidade</h4>
+                    <p style="font-size: 16px; text-align: center;">Você ajudou, querem retribuir</p>
+                </div>
+                <div class="stat-card">
+                    <h4 style="color: #bf5af2; margin-bottom: 10px;">3. Status social</h4>
+                    <p style="font-size: 16px; text-align: center;">Querem parecer experts para os amigos</p>
+                </div>
+                <div class="stat-card">
+                    <h4 style="color: #bf5af2; margin-bottom: 10px;">4. Incentivo</h4>
+                    <p style="font-size: 16px; text-align: center;">Ganham algo em troca</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 34: Etapa 6 - Indicar (Ações) -->
+        <div class="slide bg-pink">
+            <h2><span style="color: #bf5af2;">Indicar</span> - O que fazer</h2>
+            <div class="strategy-list">
+                <div class="strategy-item">
+                    <div class="strategy-number">1</div>
+                    <div class="strategy-content">
+                        <h4>Crie programa de indicações estruturado</h4>
+                        <p>Regras claras, recompensas atrativas, fácil de participar.</p>
+                    </div>
+                </div>
+                <div class="strategy-item">
+                    <div class="strategy-number">2</div>
+                    <div class="strategy-content">
+                        <h4>Facilite o processo</h4>
+                        <p>Link personalizado, materiais prontos para compartilhar, cupom de indicação.</p>
+                    </div>
+                </div>
+                <div class="strategy-item">
+                    <div class="strategy-number">3</div>
+                    <div class="strategy-content">
+                        <h4>Incentivos win-win</h4>
+                        <p>Quem indica ganha desconto na próxima parcela. Quem é indicado ganha bônus.</p>
+                    </div>
+                </div>
+                <div class="strategy-item">
+                    <div class="strategy-number">4</div>
+                    <div class="strategy-content">
+                        <h4>Peça no momento certo</h4>
+                        <p>Após contemplação, após feedback positivo, em momento de alegria.</p>
+                    </div>
+                </div>
+                <div class="strategy-item">
+                    <div class="strategy-number">5</div>
+                    <div class="strategy-content">
+                        <h4>Reconheça publicamente</h4>
+                        <p>"Cliente do mês", destaque nas redes, agradecimento especial.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 35: Etapa 6 - Indicar (Teste) -->
+        <div class="slide bg-pink">
+            <h2><span style="color: #bf5af2;">Indicar</span> - Como testar</h2>
+            <div class="solution-box">
+                <p style="color: #fff; font-size: 20px; margin-bottom: 20px; text-align: left;">🧪 <strong>Teste A:</strong> Diferentes tipos de incentivos (dinheiro, desconto, brinde)</p>
+                <p style="color: #fff; font-size: 20px; margin-bottom: 20px; text-align: left;">🧪 <strong>Teste B:</strong> Momento do pedido (imediato, pós-contemplação, pós-6 meses)</p>
+                <p style="color: #fff; font-size: 20px; margin-bottom: 20px; text-align: left;">🧪 <strong>Teste C:</strong> Formato do pedido (direto, sutil, gamificado)</p>
+                <p style="font-size: 18px; text-align: left; margin-top: 25px;">📊 Métrica chave: <span class="success-text">NPS, taxa de indicação, CAC de indicados</span></p>
+            </div>
+        </div>
+
+        <!-- Slide 35.1: SOLUÇÃO Gargalo 4 - Pedir Indicação -->
+        <div class="slide bg-pink">
+            <h2>🎯 Gargalo 4: <span style="color: #bf5af2;">Pedir Indicação</span></h2>
+            <h3>De 0% para 30% (meta ambiciosa mas possível)</h3>
+            <div class="strategy-list">
+                <div class="strategy-item">
+                    <div class="strategy-number">1</div>
+                    <div class="strategy-content">
+                        <h4>Peça SEMPRE, no momento certo</h4>
+                        <p>Logo após fechamento: "Ficou satisfeito? Ótimo! Conhece alguém que também gostaria de realizar [objetivo dele]?" → Timing é tudo.</p>
+                    </div>
+                </div>
+                <div class="strategy-item">
+                    <div class="strategy-number">2</div>
+                    <div class="strategy-content">
+                        <h4>Facilite o processo</h4>
+                        <p>Link personalizado, cupom com nome dele, mensagem pronta para copiar e enviar. "É só mandar este link para 3 amigos"</p>
+                    </div>
+                </div>
+                <div class="strategy-item">
+                    <div class="strategy-number">3</div>
+                    <div class="strategy-content">
+                        <h4>Incentivo irresistível</h4>
+                        <p>"Para cada amigo que fechar, você ganha R$ 500 de desconto na próxima parcela" ou "3 indicações = 1 parcela grátis"</p>
+                    </div>
+                </div>
+                <div class="strategy-item">
+                    <div class="strategy-number">4</div>
+                    <div class="strategy-content">
+                        <h4>Follow-up de indicação</h4>
+                        <p>30 dias após venda: "Como está sendo? Já falou com alguém sobre consórcio? Posso ajudar?" → Lembre que o programa existe.</p>
+                    </div>
+                </div>
+                <div class="strategy-item">
+                    <div class="strategy-number">5</div>
+                    <div class="strategy-content">
+                        <h4>Reconhecimento público</h4>
+                        <p>"Cliente destaque do mês", post nas redes agradecendo, brinde especial. Pessoas gostam de ser reconhecidas.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 35.2: AÇÃO IMEDIATA Gargalo 4 -->
+        <div class="slide bg-pink">
+            <h2>Ação <span style="color: #bf5af2;">IMEDIATA</span> - Gargalo 4</h2>
+            <div class="solution-box">
+                <p style="color: #fff; font-size: 22px; margin-bottom: 20px; text-align: left;"><strong>Esta semana:</strong></p>
+                <p style="font-size: 20px; margin-bottom: 15px; text-align: left;">✅ Crie programa de indicações com regras claras</p>
+                <p style="font-size: 20px; margin-bottom: 15px; text-align: left;">✅ Prepare material: cupom personalizado + link rastreável</p>
+                <p style="font-size: 20px; margin-bottom: 15px; text-align: left;">✅ Defina incentivos (teste R$ 500 de desconto)</p>
+                <p style="font-size: 20px; margin-bottom: 15px; text-align: left;">✅ Treine equipe: "SEMPRE peça indicação após fechamento"</p>
+                <p style="font-size: 20px; margin-bottom: 30px; text-align: left;">✅ Entre em contato com os 7 clientes de outubro pedindo indicação</p>
+                <p style="color: #fff; font-size: 24px; text-align: center; margin-top: 30px;">Meta: <span class="success-text">18 indicações qualificadas/mês (30% dos 60 fechamentos)</span></p>
+                <p style="font-size: 20px; text-align: center;">Impacto: <span class="success-text">+9 vendas de indicados = +R$ 1,8 MILHÃO (CAC zero!)</span></p>
+            </div>
+        </div>
+
+        <!-- Slide 35.3: Resumo dos 4 Gargalos Resolvidos -->
+        <div class="slide bg-gradient2">
+            <h2>Resumo: <span class="gradient-text">4 gargalos, 4 soluções</span></h2>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <h4 style="color: #5856d6; margin-bottom: 10px;">Lead → Agendamento</h4>
+                    <p style="font-size: 16px; text-align: center;">De 11,4% para 25%<br><span class="success-text">+217 agendamentos</span></p>
+                </div>
+                <div class="stat-card">
+                    <h4 style="color: #ff9500; margin-bottom: 10px;">Agendamento → Visita</h4>
+                    <p style="font-size: 16px; text-align: center;">De 37,7% para 60%<br><span class="success-text">+171 visitas</span></p>
+                </div>
+                <div class="stat-card">
+                    <h4 style="color: #34c759; margin-bottom: 10px;">Visita → Fechamento</h4>
+                    <p style="font-size: 16px; text-align: center;">De 10,1% para 25%<br><span class="success-text">+53 vendas</span></p>
+                </div>
+                <div class="stat-card">
+                    <h4 style="color: #bf5af2; margin-bottom: 10px;">Fechamento → Indicação</h4>
+                    <p style="font-size: 16px; text-align: center;">De 0% para 30%<br><span class="success-text">+18 leads quentes</span></p>
+                </div>
+            </div>
+            <p style="margin-top: 40px; color: #fff; font-size: 32px;">Resultado Total: <span class="success-text">De 7 para 69 vendas/mês</span></p>
+            <p style="font-size: 28px; margin-top: 15px;"><strong>+886% de crescimento!</strong></p>
+        </div>
+
+        <!-- Slide 36: Recap do Funil Completo -->
+        <div class="slide bg-gradient2">
+            <h2>O <span class="gradient-text">funil completo</span> resumido</h2>
+            <div class="bowtie-container">
+                <div class="funnel-stage stage-attract">Atrair</div>
+                <span class="arrow">→</span>
+                <div class="funnel-stage stage-engage">Engajar</div>
+                <span class="arrow">→</span>
+                <div class="funnel-stage stage-convert">Converter</div>
+                <span class="arrow">→</span>
+                <div class="funnel-stage stage-adopt">Adotar</div>
+                <span class="arrow">→</span>
+                <div class="funnel-stage stage-expand">Expandir</div>
+                <span class="arrow">→</span>
+                <div class="funnel-stage stage-advocate">Indicar</div>
+            </div>
+            <div class="content-list" style="margin-top: 40px;">
+                <p style="color: #fff;">🎯 Cada etapa alimenta a próxima</p>
+                <p style="color: #fff;">📊 Cada etapa tem métricas específicas</p>
+                <p style="color: #fff;">🧪 Cada etapa deve ser testada e otimizada</p>
+                <p style="color: #fff;">💰 O lucro real está nas últimas 3 etapas</p>
+            </div>
+        </div>
+
+        <!-- Slide 37: Métricas que Importam -->
+        <div class="slide bg-blue">
+            <h2>As <span class="highlight">métricas</span> que importam</h2>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <h4 style="color: #06c; margin-bottom: 10px;">Taxa de Qualificação</h4>
+                    <p style="font-size: 14px; text-align: center;">Quantos % dos leads que chegam são qualificados?</p>
+                </div>
+                <div class="stat-card">
+                    <h4 style="color: #5856d6; margin-bottom: 10px;">Taxa de Resposta</h4>
+                    <p style="font-size: 14px; text-align: center;">Quantos % respondem seus follow-ups?</p>
+                </div>
+                <div class="stat-card">
+                    <h4 style="color: #34c759; margin-bottom: 10px;">Taxa de Conversão</h4>
+                    <p style="font-size: 14px; text-align: center;">Quantos % dos engajados viram clientes?</p>
+                </div>
+                <div class="stat-card">
+                    <h4 style="color: #ff9500; margin-bottom: 10px;">Taxa de Retenção</h4>
+                    <p style="font-size: 14px; text-align: center;">Quantos % não cancelam nos primeiros 6 meses?</p>
+                </div>
+                <div class="stat-card">
+                    <h4 style="color: #ff3b30; margin-bottom: 10px;">LTV (Lifetime Value)</h4>
+                    <p style="font-size: 14px; text-align: center;">Quanto cada cliente vale ao longo do tempo?</p>
+                </div>
+                <div class="stat-card">
+                    <h4 style="color: #bf5af2; margin-bottom: 10px;">Taxa de Indicação</h4>
+                    <p style="font-size: 14px; text-align: center;">Quantos % dos clientes indicam outros?</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 38: Como Acompanhar Suas Métricas -->
+        <div class="slide bg-gradient1">
+            <h2>Como <span class="gradient-text">acompanhar</span></h2>
+            <div class="strategy-list">
+                <div class="strategy-item">
+                    <div class="strategy-number">1</div>
+                    <div class="strategy-content">
+                        <h4>Planilha simples (comece aqui!)</h4>
+                        <p>Google Sheets com colunas: Nome, Etapa do Funil, Data do Contato, Próxima Ação, Status.</p>
+                    </div>
+                </div>
+                <div class="strategy-item">
+                    <div class="strategy-number">2</div>
+                    <div class="strategy-content">
+                        <h4>CRM gratuito</h4>
+                        <p>HubSpot, Bitrix24, Agendor - automação de follow-up e relatórios.</p>
+                    </div>
+                </div>
+                <div class="strategy-item">
+                    <div class="strategy-number">3</div>
+                    <div class="strategy-content">
+                        <h4>Revisão semanal</h4>
+                        <p>Toda sexta-feira: revise seus números, identifique gargalos, ajuste estratégia.</p>
+                    </div>
+                </div>
+                <div class="strategy-item">
+                    <div class="strategy-number">4</div>
+                    <div class="strategy-content">
+                        <h4>Dashboards visuais</h4>
+                        <p>Gráficos simples mostrando evolução por etapa. Ver = agir.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 39: Erros Fatais a Evitar -->
+        <div class="slide bg-red">
+            <h2>⚠️ Erros <span class="warning-text">fatais</span> a evitar</h2>
+            <div class="problem-box">
+                <p style="color: #fff; font-size: 20px; margin-bottom: 15px; text-align: left;">❌ <strong>Focar só em atrair novos leads</strong> - ignorando os que já tem</p>
+                <p style="color: #fff; font-size: 20px; margin-bottom: 15px; text-align: left;">❌ <strong>Não ter processo de follow-up</strong> - vendas dependem de persistência</p>
+                <p style="color: #fff; font-size: 20px; margin-bottom: 15px; text-align: left;">❌ <strong>Esquecer cliente pós-venda</strong> - 70% do potencial está aqui</p>
+                <p style="color: #fff; font-size: 20px; margin-bottom: 15px; text-align: left;">❌ <strong>Não medir nada</strong> - você não melhora o que não mede</p>
+                <p style="color: #fff; font-size: 20px; margin-bottom: 15px; text-align: left;">❌ <strong>Copiar e colar estratégias</strong> - sem adaptar à sua realidade</p>
+                <p style="color: #fff; font-size: 20px; margin-bottom: 15px; text-align: left;">❌ <strong>Não testar</strong> - achar que sabe sem validar</p>
+            </div>
+        </div>
+
+        <!-- Slide 40: O que fazer HOJE -->
+        <div class="slide bg-gradient3">
+            <h2>O que fazer <span class="gradient-text">HOJE</span></h2>
+            <div class="strategy-list">
+                <div class="strategy-item">
+                    <div class="strategy-number">1</div>
+                    <div class="strategy-content">
+                        <h4>Mapeie seus leads atuais</h4>
+                        <p>Liste TODOS os leads que você tem. Em qual etapa cada um está?</p>
+                    </div>
+                </div>
+                <div class="strategy-item">
+                    <div class="strategy-number">2</div>
+                    <div class="strategy-content">
+                        <h4>Identifique os "esquecidos"</h4>
+                        <p>Quantos leads você tem sem follow-up há mais de 7 dias? RESGATE ELES!</p>
+                    </div>
+                </div>
+                <div class="strategy-item">
+                    <div class="strategy-number">3</div>
+                    <div class="strategy-content">
+                        <h4>Crie sua sequência de follow-up</h4>
+                        <p>Defina: Dia 1 faço X, Dia 3 faço Y, Dia 7 faço Z. Simples assim.</p>
+                    </div>
+                </div>
+                <div class="strategy-item">
+                    <div class="strategy-number">4</div>
+                    <div class="strategy-content">
+                        <h4>Escolha UMA métrica para acompanhar</h4>
+                        <p>Comece com taxa de resposta. Depois adicione outras.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 41: Semana 1 - Plano de Ação -->
+        <div class="slide bg-green">
+            <h2>Sua <span class="success-text">primeira semana</span></h2>
+            <div class="info-box">
+                <p style="color: #fff; font-size: 18px; margin-bottom: 12px; text-align: left;"><strong>Segunda:</strong> Crie planilha de acompanhamento + liste seus leads atuais</p>
+                <p style="color: #fff; font-size: 18px; margin-bottom: 12px; text-align: left;"><strong>Terça:</strong> Entre em contato com TODOS os leads esquecidos</p>
+                <p style="color: #fff; font-size: 18px; margin-bottom: 12px; text-align: left;"><strong>Quarta:</strong> Crie sequência de follow-up (templates prontos)</p>
+                <p style="color: #fff; font-size: 18px; margin-bottom: 12px; text-align: left;"><strong>Quinta:</strong> Implemente onboarding para novos clientes</p>
+                <p style="color: #fff; font-size: 18px; margin-bottom: 12px; text-align: left;"><strong>Sexta:</strong> Revise métricas, ajuste o que não funciona</p>
+                <p style="font-size: 16px; text-align: left; margin-top: 20px; color: #34c759;">✓ Em 5 dias você terá um sistema funcional!</p>
+            </div>
+        </div>
+
+        <!-- Slide 42: Mês 1 - Escala -->
+        <div class="slide bg-blue">
+            <h2>Seu <span class="highlight">primeiro mês</span></h2>
+            <div class="content-list">
+                <p style="color: #fff;"><strong>Semana 1-2:</strong> Implementação básica do funil</p>
+                <p style="color: #fff;"><strong>Semana 3:</strong> Primeiros testes A/B (tipos de conteúdo, timing)</p>
+                <p style="color: #fff;"><strong>Semana 4:</strong> Análise de resultados e otimização</p>
+                <p style="margin-top: 30px; font-size: 22px; color: #fff;">Meta realista: <span class="highlight">+30% de conversão</span> no primeiro mês</p>
+            </div>
+        </div>
+
+        <!-- Slide 43: Case de Sucesso (Exemplo) -->
+        <div class="slide bg-green">
+            <h2>Case real de <span class="success-text">transformação</span></h2>
+            <div class="solution-box">
+                <p style="color: #fff; font-size: 20px; margin-bottom: 20px; text-align: left;"><strong>OUTUBRO 2024 (Antes):</strong></p>
+                <p style="font-size: 18px; margin-bottom: 10px; text-align: left;">• 1.600 leads → 7 vendas (0,44% conversão)</p>
+                <p style="font-size: 18px; margin-bottom: 10px; text-align: left;">• Follow-up aleatório</p>
+                <p style="font-size: 18px; margin-bottom: 10px; text-align: left;">• 88,6% de perda Lead→Agendamento</p>
+                <p style="font-size: 18px; margin-bottom: 10px; text-align: left;">• 62,3% de no-show em visitas</p>
+                <p style="font-size: 18px; margin-bottom: 20px; text-align: left;">• Zero processo de indicação</p>
+                
+                <p style="color: #fff; font-size: 20px; margin-bottom: 20px; text-align: left; margin-top: 30px;"><strong>META 90 DIAS (Depois):</strong></p>
+                <p style="font-size: 18px; margin-bottom: 10px; text-align: left; color: #34c759;">• 1.600 leads → 69 vendas (4,3% conversão)</p>
+                <p style="font-size: 18px; margin-bottom: 10px; text-align: left; color: #34c759;">• 400 agendamentos (25% de conversão)</p>
+                <p style="font-size: 18px; margin-bottom: 10px; text-align: left; color: #34c759;">• 240 visitas (60% de comparecimento)</p>
+                <p style="font-size: 18px; margin-bottom: 10px; text-align: left; color: #34c759;">• 60 fechamentos (25% de conversão)</p>
+                <p style="font-size: 18px; margin-bottom: 10px; text-align: left; color: #34c759;">• +18 indicações qualificadas (+9 vendas)</p>
+                <p style="font-size: 18px; text-align: left; color: #34c759;">• <strong>Resultado: De R$ 14 mi para R$ 138 mi em cotas vendidas (+886%)</strong></p>
+            </div>
+        </div>
+
+        <!-- Slide 44: A Matemática do Funil -->
+        <div class="slide bg-purple">
+            <h2>A <span class="gradient-text">matemática</span> do nosso funil</h2>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <h4 style="margin-bottom: 15px;">Outubro 2024</h4>
+                    <p style="font-size: 14px; text-align: center;">1.600 leads → 7 vendas<br>Ticket médio R$ 200k = <strong>R$ 1,4 milhão</strong></p>
+                </div>
+                <div class="stat-card">
+                    <h4 style="margin-bottom: 15px;">Com Bowtie (90 dias)</h4>
+                    <p style="font-size: 14px; text-align: center;">1.600 leads → 69 vendas<br>Ticket médio R$ 200k = <strong>R$ 13,8 milhões</strong></p>
+                </div>
+            </div>
+            <p style="margin-top: 40px; color: #fff; font-size: 24px;">Mesmos leads. <span class="success-text">10x mais resultado.</span></p>
+            <p style="font-size: 22px; margin-top: 15px;">A diferença? <span class="highlight">Processo estruturado em cada gargalo.</span></p>
+            <p style="font-size: 20px; margin-top: 20px; color: #a1a1a6;">*Considerando ticket médio de R$ 200.000 por cota de consórcio</p>
+        </div>
+
+        <!-- Slide 45: Mentalidade de Crescimento -->
+        <div class="slide bg-gradient2">
+            <div class="icon-large">🚀</div>
+            <h2>Mentalidade de <span class="gradient-text">crescimento</span></h2>
+            <div class="content-list">
+                <p style="color: #fff; font-size: 22px;">💡 Cada "não" é informação para melhorar</p>
+                <p style="color: #fff; font-size: 22px;">💡 Cada teste te aproxima do que funciona</p>
+                <p style="color: #fff; font-size: 22px;">💡 Cada métrica é um GPS do seu negócio</p>
+                <p style="color: #fff; font-size: 22px;">💡 Cada cliente satisfeito é um vendedor trabalhando para você</p>
+                <p style="margin-top: 40px; font-size: 24px; color: #fff;">Você não precisa ser <span class="highlight">perfeito</span>.</p>
+                <p style="font-size: 24px; color: #fff;">Você precisa ser <span class="success-text">consistente</span>.</p>
+            </div>
+        </div>
+
+        <!-- Slide 46: Recursos Complementares -->
+        <div class="slide bg-orange">
+            <h2>Ferramentas <span style="color: #ff9500;">gratuitas</span> para começar</h2>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <h4 style="margin-bottom: 10px;">📊 Google Sheets</h4>
+                    <p style="font-size: 14px; text-align: center;">Planilha de acompanhamento</p>
+                </div>
+                <div class="stat-card">
+                    <h4 style="margin-bottom: 10px;">📱 WhatsApp Business</h4>
+                    <p style="font-size: 14px; text-align: center;">Etiquetas e mensagens rápidas</p>
+                </div>
+                <div class="stat-card">
+                    <h4 style="margin-bottom: 10px;">📧 HubSpot CRM</h4>
+                    <p style="font-size: 14px; text-align: center;">Grátis para sempre</p>
+                </div>
+                <div class="stat-card">
+                    <h4 style="margin-bottom: 10px;">📅 Google Calendar</h4>
+                    <p style="font-size: 14px; text-align: center;">Lembretes de follow-up</p>
+                </div>
+                <div class="stat-card">
+                    <h4 style="margin-bottom: 10px;">📹 Loom</h4>
+                    <p style="font-size: 14px; text-align: center;">Vídeos personalizados</p>
+                </div>
+                <div class="stat-card">
+                    <h4 style="margin-bottom: 10px;">📝 Notion</h4>
+                    <p style="font-size: 14px; text-align: center;">Templates e processos</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 47: Templates Prontos -->
+        <div class="slide bg-blue">
+            <h2>Templates de <span class="highlight">mensagens</span></h2>
+            <div class="info-box">
+                <p style="color: #fff; font-size: 16px; margin-bottom: 12px; text-align: left;"><strong>Follow-up Dia 1:</strong> "Oi [Nome]! Vi que demonstrou interesse em consórcio. Posso te ajudar com alguma dúvida específica?"</p>
+                <p style="color: #fff; font-size: 16px; margin-bottom: 12px; text-align: left;"><strong>Follow-up Dia 3:</strong> "Preparei um material que explica como funciona a contemplação. Quer que eu envie?"</p>
+                <p style="color: #fff; font-size: 16px; margin-bottom: 12px; text-align: left;"><strong>Follow-up Dia 7:</strong> "Conseguiu dar uma olhada no material? Que tal conversarmos por 10 min?"</p>
+                <p style="color: #fff; font-size: 16px; margin-bottom: 12px; text-align: left;"><strong>Pós-venda:</strong> "Parabéns por dar este passo! Preparei um guia rápido para você aproveitar ao máximo."</p>
+                <p style="font-size: 14px; text-align: left; margin-top: 20px;">💡 Adapte para seu estilo. Autenticidade > Template perfeito</p>
+            </div>
+        </div>
+
+        <!-- Slide 48: Seu Compromisso -->
+        <div class="slide bg-gradient1">
+            <h2>Seu <span class="gradient-text">compromisso</span></h2>
+            <div class="split-container">
+                <div class="split-box split-box-left">
+                    <h3 class="warning-text">Não faça se:</h3>
+                    <ul>
+                        <li>Você quer resultado imediato sem esforço</li>
+                        <li>Não está disposto a testar e errar</li>
+                        <li>Prefere desculpas a soluções</li>
+                        <li>Acha que "já sabe tudo"</li>
+                    </ul>
+                </div>
+                <div class="split-box split-box-right">
+                    <h3 class="success-text">Faça se:</h3>
+                    <ul>
+                        <li>Você quer construir algo sustentável</li>
+                        <li>Está disposto a medir e ajustar</li>
+                        <li>Quer parar de desperdiçar leads</li>
+                        <li>Acredita em processos > sorte</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 49: Próximos Passos -->
+        <div class="slide bg-green">
+            <h2>Próximos <span class="success-text">passos</span></h2>
+            <div class="strategy-list">
+                <div class="strategy-item">
+                    <div class="strategy-number">1</div>
+                    <div class="strategy-content">
+                        <h4>Hoje: Mapeie seus leads</h4>
+                        <p>Não saia daqui sem listar pelo menos 20 leads que você tem.</p>
+                    </div>
+                </div>
+                <div class="strategy-item">
+                    <div class="strategy-number">2</div>
+                    <div class="strategy-content">
+                        <h4>Esta semana: Implemente o básico</h4>
+                        <p>Planilha + sequência de follow-up simples.</p>
+                    </div>
+                </div>
+                <div class="strategy-item">
+                    <div class="strategy-number">3</div>
+                    <div class="strategy-content">
+                        <h4>Este mês: Teste e ajuste</h4>
+                        <p>Rode pelo menos 3 testes diferentes.</p>
+                    </div>
+                </div>
+                <div class="strategy-item">
+                    <div class="strategy-number">4</div>
+                    <div class="strategy-content">
+                        <h4>90 dias: Revise e escale</h4>
+                        <p>Compare resultados, identifique o que funciona, multiplique.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 50: Última Reflexão -->
+        <div class="slide bg-dark1">
+            <h2>Uma última <span class="gradient-text">reflexão</span></h2>
+            <div class="info-box">
+                <p style="color: #fff; font-size: 24px; text-align: left; margin-bottom: 25px;">Você tem dois caminhos:</p>
+                <p style="font-size: 20px; text-align: left; margin-bottom: 15px;"><span class="warning-text">1. Continuar fazendo o mesmo</span><br>Gastando energia em leads novos, perdendo os que já tem, reclamando que "está difícil".</p>
+                <p style="font-size: 20px; text-align: left; margin-top: 25px;"><span class="success-text">2. Construir um sistema</span><br>Que trabalha para você, que escala, que transforma cada lead em oportunidade real.</p>
+                <p style="color: #fff; font-size: 22px; text-align: center; margin-top: 40px;">Qual caminho você escolhe?</p>
+            </div>
+        </div>
+
+        <!-- Slide 51: Call to Action Final -->
+        <div class="slide bg-final">
+            <h1>Pare de <span class="warning-text">perder leads</span>.</h1>
+            <h1>Comece a <span class="success-text">escalar vendas</span>.</h1>
+            <p style="color: #fff; margin-top: 50px; font-size: 28px;">O Funil Bowtie é seu mapa.</p>
+            <p style="color: #fff; font-size: 28px;">Os testes são seu combustível.</p>
+            <p style="color: #fff; font-size: 28px; margin-bottom: 40px;">A ação é sua responsabilidade.</p>
+            <p style="font-size: 32px; margin-top: 50px;">Vamos <span class="gradient-text">implementar juntos</span>?</p>
+        </div>
+    </div>
+
+    <div class="controls">
+        <button id="prev">‹</button>
+        <span class="counter"><span id="current">1</span> / <span id="total">51</span></span>
+        <button id="next">›</button>
+    </div>
+
+    <script>
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+        const progress = document.getElementById('progress');
+        const currentCounter = document.getElementById('current');
+        const totalCounter = document.getElementById('total');
+        const prevBtn = document.getElementById('prev');
+        const nextBtn = document.getElementById('next');
+
+        totalCounter.textContent = totalSlides;
+
+        function updateSlides() {
+            slides.forEach((slide, index) => {
+                slide.classList.remove('active', 'prev', 'next');
+                
+                if (index === currentSlide) {
+                    slide.classList.add('active');
+                } else if (index < currentSlide) {
+                    slide.classList.add('prev');
+                } else {
+                    slide.classList.add('next');
+                }
+            });
+            
+            currentCounter.textContent = currentSlide + 1;
+            progress.style.width = ((currentSlide + 1) / totalSlides * 100) + '%';
+            
+            // Disable/enable buttons
+            prevBtn.disabled = currentSlide === 0;
+            nextBtn.disabled = currentSlide === totalSlides - 1;
+        }
+
+        function nextSlide() {
+            if (currentSlide < totalSlides - 1) {
+                currentSlide++;
+                updateSlides();
+            }
+        }
+
+        function prevSlide() {
+            if (currentSlide > 0) {
+                currentSlide--;
+                updateSlides();
+            }
+        }
+
+        nextBtn.addEventListener('click', nextSlide);
+        prevBtn.addEventListener('click', prevSlide);
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === ' ') {
+                e.preventDefault();
+                nextSlide();
+            }
+            if (e.key === 'ArrowLeft') {
+                e.preventDefault();
+                prevSlide();
+            }
+            // Pressione 'R' para resetar
+            if (e.key === 'r' || e.key === 'R') {
+                currentSlide = 0;
+                updateSlides();
+            }
+            // Pressione 'Home' para ir ao início
+            if (e.key === 'Home') {
+                currentSlide = 0;
+                updateSlides();
+            }
+            // Pressione 'End' para ir ao final
+            if (e.key === 'End') {
+                currentSlide = totalSlides - 1;
+                updateSlides();
+            }
+        });
+
+        updateSlides();
+    </script>
+</body>
+</html>
